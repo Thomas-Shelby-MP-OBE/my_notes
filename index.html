@@ -1,0 +1,1905 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cozy Brain</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2318191c'/%3E%3Ccircle cx='24' cy='31' r='11' fill='none' stroke='%23e08e6d' stroke-width='4'/%3E%3Ccircle cx='40' cy='31' r='11' fill='none' stroke='%238ab89a' stroke-width='4'/%3E%3Ccircle cx='32' cy='23' r='8' fill='%23e08e6d' fill-opacity='0.25'/%3E%3C/svg%3E" />
+
+  <style>
+    /* ========================================================= */
+    /* DEFAULT SKIN VARIABLES (DARK/LIGHT)                       */
+    /* ========================================================= */
+    :root {
+      --bg: #111214;
+      --surface: #18191c;
+      --surface-2: #202226;
+      --surface-3: #2a2d32;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e08e6d;
+      --accent-contrast: #111214;
+      --accent-soft: rgba(224, 142, 109, 0.16);
+      --sage: #8ab89a;
+      --warn: #e5b567;
+      --urgent: #e06c75;
+      --border: rgba(243, 244, 246, 0.1);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --sidebar-bg: transparent;
+      --sidebar-text: var(--text);
+    }
+
+    body.light {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #eef0f4;
+      --surface-3: #e2e6ec;
+      --text: #141619;
+      --muted: #5f6672;
+      --accent-contrast: #ffffff;
+      --border: rgba(20, 22, 25, 0.1);
+    }
+
+    /* ========================================================= */
+    /* INTELLY SKIN VARIABLES (CREAM/PASTEL)                     */
+    /* ========================================================= */
+    body.skin-intelly {
+      --bg: #f6f3eb;
+      --surface: #ffffff;
+      --surface-2: #fdfbf7;
+      --surface-3: #f0ece1;
+      --text: #1a1a1a;
+      --muted: #888888;
+      --accent: #f0d264; /* Yellow */
+      --accent-contrast: #1a1a1a;
+      --accent-soft: #fcf4d4;
+      --border: transparent;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --sidebar-bg: #111111;
+      --sidebar-text: #ffffff;
+    }
+
+    body.skin-intelly .app-layout {
+      display: flex;
+      min-height: 100vh;
+      background: var(--bg);
+      gap: 20px;
+      padding: 20px;
+    }
+
+    body.skin-intelly .sidebar {
+      display: flex;
+      flex-direction: column;
+      width: 240px;
+      background: var(--sidebar-bg);
+      border-radius: 24px;
+      padding: 24px;
+      color: var(--sidebar-text);
+      flex-shrink: 0;
+    }
+
+    body.skin-intelly .sidebar .brand h1 {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.skin-intelly .sidebar .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    body.skin-intelly .sidebar .tab {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #aaa;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      border: none;
+      background: transparent;
+      width: 100%;
+    }
+
+    body.skin-intelly .sidebar .tab:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    body.skin-intelly .sidebar .tab.active {
+      background: #fff;
+      color: #111;
+      font-weight: 600;
+    }
+
+    body.skin-intelly .sidebar .header-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    body.skin-intelly .sidebar .btn {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: none;
+      justify-content: center;
+    }
+    body.skin-intelly .sidebar .btn:hover { background: rgba(255,255,255,0.2); }
+
+    body.skin-intelly .main-content {
+      flex: 1;
+      padding: 10px 20px 40px 0;
+      overflow-x: hidden;
+    }
+
+    /* Hide sidebar in default skin */
+    body:not(.skin-intelly) .sidebar { display: none; }
+    body:not(.skin-intelly) .app-layout { display: block; padding: 18px 24px 44px; }
+    body:not(.skin-intelly) .main-content { padding: 0; }
+
+    /* ========================================================= */
+    /* INTELLY DASHBOARD GRID                                    */
+    /* ========================================================= */
+    .intelly-dashboard { display: none; }
+    body.skin-intelly #view-dashboard { display: none; } /* Hide old dashboard */
+
+    body.skin-intelly .intelly-dashboard {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    /* Pastel Cards */
+    .pastel-yellow { background: #f7d64c; color: #1a1a1a; border-radius: 24px; padding: 20px; }
+    .pastel-pink { background: #f2b8e4; color: #1a1a1a; border-radius: 24px; padding: 20px; }
+    .pastel-green { background: #b3d0b3; color: #1a1a1a; border-radius: 24px; padding: 20px; }
+    .pastel-blue { background: #b8d4f2; color: #1a1a1a; border-radius: 24px; padding: 20px; }
+    .pastel-white { background: #ffffff; color: #1a1a1a; border-radius: 24px; padding: 20px; }
+
+    .intelly-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 16px; }
+    .intelly-stat-large { font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+    .intelly-stat-label { font-size: 0.8rem; font-weight: 600; opacity: 0.7; }
+
+    /* Intelly Task List */
+    .intelly-task-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #ffffff; border-radius: 16px; padding: 12px 16px;
+      margin-bottom: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      transition: transform 0.2s;
+    }
+    .intelly-task-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .intelly-task-left { display: flex; align-items: center; gap: 12px; }
+    .intelly-check {
+      width: 24px; height: 24px; border-radius: 8px; border: 2px solid #ddd;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;
+      background: transparent;
+    }
+    .intelly-check.done { background: #111; border-color: #111; color: #fff; }
+    .intelly-task-title { font-weight: 600; font-size: 0.9rem; }
+    .intelly-task-title.done { text-decoration: line-through; opacity: 0.5; }
+    .intelly-task-time { background: #eee; font-size: 0.75rem; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
+
+    /* Rest of default CSS */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.3s ease, color 0.3s ease; }
+    .container { width: 100%; max-width: 1320px; margin: 0 auto; }
+
+    /* Intro Screen */
+    .intro-screen { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.8s ease, visibility 0.8s ease; }
+    .intro-screen h1 { color: var(--accent); font-size: 3rem; letter-spacing: 2px; animation: pulse 1.5s infinite alternate; }
+    .intro-screen.fade-out { opacity: 0; visibility: hidden; }
+    @keyframes pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.05); opacity: 1; } }
+
+    /* Global Animations */
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .brand-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+    .status-line { font-size: 0.8rem; color: var(--muted); }
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .top-clock { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 6px 12px; font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .top-clock strong { color: var(--accent); font-weight: 600; }
+
+    button, input, select, textarea { font-family: inherit; color: var(--text); }
+    .btn { background: var(--surface-2); border: 1px solid var(--border); padding: 8px 13px; border-radius: var(--radius-pill); font-size: 0.84rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+    .btn:hover { background: var(--surface-3); transform: translateY(-1px); }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .btn-accent { background: var(--accent); color: var(--accent-contrast); border-color: transparent; font-weight: 600; }
+    .btn-accent:hover { opacity: 0.9; }
+    .btn-danger { background: rgba(224, 108, 117, 0.14); border-color: rgba(224, 108, 117, 0.35); color: var(--urgent); }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .tabs { display: inline-flex; background: var(--surface); padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--border); gap: 4px; }
+    .tab { padding: 7px 16px; border-radius: var(--radius-pill); border: none; background: transparent; font-size: 0.88rem; font-weight: 600; cursor: pointer; color: var(--muted); transition: all 0.2s ease; }
+    .tab.active { background: var(--accent); color: var(--accent-contrast); }
+
+    .dash-main-grid { display: grid; grid-template-columns: 1.75fr 0.85fr; gap: 18px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; margin-bottom: 16px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .mini-stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; }
+    .stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+
+    .minimal-task-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .field { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 11px; font-size: 0.88rem; outline: none; color: var(--text); transition: border-color 0.2s; }
+    .field:focus { border-color: var(--accent); }
+    .field-grow { flex: 1 1 210px; min-width: 160px; }
+    .field-cat { width: 140px; }
+    .field-quick { width: 130px; }
+    .field-date { width: 145px; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .section-title { font-size: 1rem; font-weight: 650; }
+    .pill { font-size: 0.74rem; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .task-list { display: flex; flex-direction: column; gap: 6px; }
+    .task-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; transition: all 0.2s; }
+    .task-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .task-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; opacity: 0; transition: opacity 0.2s; }
+    .task-item:hover .task-actions { opacity: 1; }
+    .check-btn { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; cursor: pointer; flex-shrink: 0; display: grid; place-items: center; font-size: 0.65rem; color: var(--accent-contrast); }
+    .check-btn.done { background: var(--sage); border-color: var(--sage); }
+    .task-title { font-weight: 500; font-size: 0.88rem; }
+    .task-title.done { text-decoration: line-through; color: var(--muted); }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .badge-cat { font-size: 0.65rem; padding: 2px 6px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .badge-date { font-size: 0.65rem; padding: 2px 6px; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--muted); }
+    .badge-due { font-size: 0.65rem; padding: 2px 6px; border-radius: var(--radius-pill); background: rgba(229, 181, 103, 0.16); color: var(--warn); font-weight: 600; }
+    .badge-due.soon { background: rgba(224, 108, 117, 0.18); color: var(--urgent); }
+
+    .milestone-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .milestone-scroll::-webkit-scrollbar { display: none; }
+    .milestone-card { min-width: 160px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius-md); padding: 12px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+    .milestone-title { font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .milestone-days { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .milestone-label { font-size: 0.65rem; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+
+    .pinned-stack { display: flex; flex-direction: column; gap: 9px; }
+    .pinned-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px 13px; cursor: pointer; transition: all 0.2s; }
+    .pinned-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .pinned-card .note-card-title { font-weight: 700; font-size: 0.95rem; }
+    .pinned-card .note-preview { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    .mini-cal-card { cursor: pointer; transition: border-color 0.2s; }
+    .mini-cal-card:hover { border-color: var(--accent); }
+    .mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 8px; }
+    .mini-dow { text-align: center; font-size: 0.65rem; color: var(--muted); font-weight: 600; padding-bottom: 2px; }
+    .mini-day { text-align: center; padding: 4px 1px; border-radius: 7px; font-size: 0.72rem; background: var(--surface-2); border: 1px solid transparent; }
+    .mini-day.empty { background: transparent; }
+    .mini-day.today { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+    .mini-day.has-task::after { content: ''; display: block; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); margin: 1px auto 0; }
+
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { text-align: center; font-size: 0.78rem; font-weight: 600; color: var(--muted); padding-bottom: 6px; }
+    .cal-cell { min-height: 70px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 5px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; transition: all 0.2s; }
+    .cal-cell:not(.empty):hover { border-color: var(--accent); }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-cell.today { border-color: var(--accent); background: var(--accent-soft); }
+    .cal-day-num { font-size: 0.8rem; font-weight: 700; }
+    .cal-chip { font-size: 0.68rem; padding: 2px 5px; border-radius: 5px; background: var(--surface-3); border-left: 2px solid var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-chip.done { opacity: 0.55; text-decoration: line-through; }
+    .cal-more { font-size: 0.65rem; color: var(--muted); padding-left: 2px; }
+
+    .tracker-setup { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: var(--surface-2); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border); }
+    .tracker-setup input { flex: 1 1 120px; min-width: 110px; }
+    .tracker-list { display: flex; flex-direction: column; gap: 16px; }
+    .tracker-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+    .tracker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+    .tracker-title { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tracker-progress-wrapper { margin-bottom: 14px; }
+    .tracker-progress-bar { height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+    .tracker-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+    .tracker-days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; }
+    .tracker-day { aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 0.75rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .tracker-day:hover { background: var(--surface-3); color: var(--text); }
+    .tracker-day.checked { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); font-weight: 700; }
+    .pin-tracker-btn { background: transparent; border: none; cursor: pointer; font-size: 1rem; color: var(--muted); }
+    .pin-tracker-btn:hover { color: var(--accent); }
+
+    .notes-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+    .note-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; cursor: pointer; transition: all 0.2s; }
+    .note-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .note-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .note-card-title { font-weight: 700; font-size: 0.98rem; }
+    .pin-btn { background: transparent; border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 4px 11px; font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+    .pin-btn.pinned { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .note-preview { font-size: 0.84rem; color: var(--muted); line-height: 1.45; margin-top: 8px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .note-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    .editor-box { display: flex; flex-direction: column; gap: 12px; }
+    .editor-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .note-title-input { font-size: 1.15rem; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; width: 100%; }
+    textarea.note-area { min-height: 250px; resize: vertical; line-height: 1.55; font-size: 0.94rem; width: 100%; }
+    .keep-checklist-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; display: none; flex-direction: column; gap: 10px; }
+    .keep-checklist-card.open { display: flex; }
+    .keep-check-row { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; cursor: pointer; }
+    .keep-check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+    .keep-check-row.checked span { text-decoration: line-through; color: var(--muted); }
+    .add-check-item-input { background: transparent; border: none; border-bottom: 1px dashed var(--border); padding: 6px 0; font-size: 0.92rem; outline: none; margin-top: 4px; }
+
+    .settings-grid { display: flex; flex-direction: column; gap: 16px; max-width: 600px; }
+    .setting-item { display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border); }
+    .setting-label { font-weight: 600; font-size: 0.95rem; }
+    .setting-desc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .palette-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.2s; }
+    .swatch.active { border-color: var(--text); transform: scale(1.1); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; place-items: center; padding: 16px; z-index: 50; backdrop-filter: blur(4px); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 11px; max-height: 90vh; overflow-y: auto; animation: modalSlide 0.3s ease-out; }
+    @keyframes modalSlide { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .cal-modal-tasks { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; max-height: 150px; overflow-y: auto; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      body.skin-intelly .intelly-dashboard { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+      .dash-main-grid { grid-template-columns: 1fr; }
+      body.skin-intelly .app-layout { flex-direction: column; }
+      body.skin-intelly .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; padding: 10px; gap: 10px; }
+      body.skin-intelly .sidebar .brand h1 { margin-bottom: 0; font-size: 1.2rem; }
+      body.skin-intelly .sidebar .nav-links { flex-direction: row; overflow-x: auto; }
+      body.skin-intelly .sidebar .header-right { flex-direction: row; margin-top: 0; margin-left: auto; }
+    }
+    @media (max-width: 720px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .field-cat, .field-quick, .field-date { width: 100%; }
+      .cal-grid { gap: 4px; }
+      .cal-cell { min-height: 60px; padding: 4px; }
+      .tabs { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <!-- INTRO SCREEN -->
+  <div id="intro-screen" class="intro-screen">
+    <h1>Cozy Brain</h1>
+  </div>
+
+  <div class="app-layout">
+    <!-- SIDEBAR (Only visible in Intelly Skin) -->
+    <aside class="sidebar">
+      <div class="brand"><h1>Cozy Brain</h1></div>
+      <div class="nav-links">
+        <button class="tab active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="tab" data-tab="calendar">📅 Calendar</button>
+        <button class="tab" data-tab="tracker">🎯 Tracker</button>
+        <button class="tab" data-tab="notes">📝 Notes</button>
+        <button class="tab" data-tab="settings">⚙️ Settings</button>
+      </div>
+      <div class="header-right">
+        <div id="status-line" class="status-line" style="text-align:center; margin-bottom:10px;">Ready</div>
+        <button id="sync-btn" class="btn">Sync</button>
+        <button id="config-btn" class="btn">Key / Repo</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <!-- TOP HEADER (Default Skin) -->
+      <header id="default-header">
+        <div class="brand-row">
+          <div class="brand"><h1>Cozy Brain</h1></div>
+          <div id="status-line" class="status-line">Ready</div>
+        </div>
+        <div class="header-right">
+          <div class="top-clock" title="Indian Standard Time">
+            <strong id="clock-time">--:--</strong>
+            <span id="clock-date">--/--/----</span>
+          </div>
+          <button id="sync-btn" class="btn">Sync</button>
+          <button id="config-btn" class="btn">Key / Repo</button>
+        </div>
+      </header>
+
+      <!-- TOP TOOLBAR (Default Skin) -->
+      <div class="toolbar" id="default-toolbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="dashboard">Dashboard</button>
+          <button class="tab" data-tab="calendar">Calendar</button>
+          <button class="tab" data-tab="tracker">Tracker</button>
+          <button class="tab" data-tab="notes">Notes</button>
+          <button class="tab" data-tab="settings">Settings</button>
+        </div>
+      </div>
+
+      <!-- INTELLY DASHBOARD -->
+      <div id="view-dashboard-intelly" class="intelly-dashboard">
+        <div style="grid-column: span 3; margin-bottom: 10px;">
+          <h2 style="font-size: 1.8rem; margin-bottom: 4px;">Good morning</h2>
+          <p style="color: var(--muted); font-size: 0.9rem;">Here is your overview for today. Let's get things done.</p>
+        </div>
+
+        <!-- Left Column -->
+        <div>
+          <div class="pastel-yellow" style="margin-bottom: 20px;">
+            <div class="intelly-card-title">Overview</div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+              <div>
+                <div class="intelly-stat-large" id="intelly-stat-left">0</div>
+                <div class="intelly-stat-label">Work Left</div>
+              </div>
+              <div>
+                <div class="intelly-stat-large" id="intelly-stat-done">0</div>
+                <div class="intelly-stat-label">Completed</div>
+              </div>
+            </div>
+            <div style="font-size: 0.8rem; font-weight: 600; margin-top: 10px;">Due ≤ 3 Days: <span id="intelly-stat-due">0</span></div>
+          </div>
+          <div class="pastel-white">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div class="intelly-card-title" style="margin:0;">Task List</div>
+              <button id="intelly-add-task-btn" class="btn btn-sm btn-accent">+ Add</button>
+            </div>
+            <div id="intelly-rem-list" class="task-list"></div>
+          </div>
+        </div>
+
+        <!-- Middle Column -->
+        <div>
+          <div class="pastel-pink" style="margin-bottom: 20px;">
+            <div class="intelly-card-title">Big Milestones</div>
+            <div id="intelly-milestone-list" style="display:flex; flex-direction:column; gap:10px;">
+              <!-- Milestones render here -->
+            </div>
+          </div>
+          <div class="pastel-green">
+            <div class="intelly-card-title">Pinned Notes</div>
+            <div id="intelly-pinned-grid" class="pinned-stack"></div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <div class="pastel-blue" style="margin-bottom: 20px;">
+            <div class="intelly-card-title" style="display:flex; justify-content:space-between;">
+              Mini Calendar
+              <span id="intelly-mini-cal-label" style="font-size:0.8rem; font-weight:600;"></span>
+            </div>
+            <div id="intelly-mini-cal-grid" class="mini-cal-grid"></div>
+          </div>
+          <div class="pastel-white" style="text-align:center;">
+            <div class="intelly-card-title" style="margin-bottom:10px;">Quick Actions</div>
+            <button class="btn btn-accent" style="width:100%; margin-bottom:8px;" onclick="switchTab('calendar')">Open Calendar</button>
+            <button class="btn" style="width:100%;" onclick="switchTab('tracker')">View Trackers</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEFAULT DASHBOARD -->
+      <section id="view-dashboard" class="fade-in">
+        <div class="dash-main-grid">
+          <div>
+            <div class="card hover-lift" style="padding-bottom: 12px;">
+              <div class="section-head">
+                <div class="section-title">Big Milestones</div>
+                <button id="add-milestone-btn" class="btn btn-sm">+ Add</button>
+              </div>
+              <div id="milestone-list" class="milestone-scroll"></div>
+            </div>
+
+            <div class="stats-row">
+              <div class="mini-stat">
+                <div class="stat-label">Work Left</div>
+                <div id="stat-left" class="stat-value">0</div>
+              </div>
+              <div class="mini-stat">
+                <div class="stat-label">Due ≤3 Days</div>
+                <div id="stat-due" class="stat-value">0</div>
+              </div>
+              <div class="mini-stat">
+                <div class="stat-label">Completed</div>
+                <div id="stat-done" class="stat-value">0</div>
+              </div>
+            </div>
+
+            <div class="card hover-lift">
+              <form id="task-form" class="minimal-task-bar">
+                <input id="task-title" class="field field-grow" type="text" placeholder="Add a task..." required />
+                <input id="task-cat" class="field field-cat" type="text" list="cat-suggestions" placeholder="Category" />
+                <datalist id="cat-suggestions">
+                  <option value="Exam"></option>
+                  <option value="Assignment"></option>
+                  <option value="Project"></option>
+                  <option value="Reading"></option>
+                  <option value="Revision"></option>
+                  <option value="Personal"></option>
+                </datalist>
+                <select id="task-quick-date" class="field field-quick" title="Quick date">
+                  <option value="">Quick date...</option>
+                  <option value="0">Today</option>
+                  <option value="1">Tomorrow</option>
+                  <option value="2">In 2 Days</option>
+                  <option value="3">In 3 Days</option>
+                  <option value="7">In 1 Week</option>
+                </select>
+                <input id="task-date" class="field field-date" type="date" />
+                <button type="submit" class="btn btn-accent">Add</button>
+              </form>
+            </div>
+
+            <div class="card hover-lift">
+              <div class="section-head">
+                <div class="section-title">Remaining Tasks</div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <select id="filter-cat" class="field btn-sm" style="padding:4px 8px; border-radius:8px;">
+                    <option value="">All Categories</option>
+                  </select>
+                  <span id="rem-count" class="pill">0 left</span>
+                </div>
+              </div>
+              <div id="rem-list" class="task-list"></div>
+            </div>
+
+            <div class="card hover-lift" style="margin-bottom:0">
+              <div class="section-head">
+                <div class="section-title">Completed</div>
+                <button id="clear-done-btn" class="btn btn-sm">Clear done</button>
+              </div>
+              <div id="done-list" class="task-list"></div>
+            </div>
+          </div>
+
+          <div>
+            <div id="dash-pinned-card" class="card hover-lift hidden">
+              <div class="section-head">
+                <div class="section-title">Pinned Notes</div>
+                <span id="pinned-count" class="pill">0</span>
+              </div>
+              <div id="dash-pinned-grid" class="pinned-stack"></div>
+            </div>
+
+            <div id="mini-cal-card" class="card mini-cal-card hover-lift" style="margin-bottom:0" title="Click to open full calendar">
+              <div class="section-head" style="margin-bottom:4px;">
+                <div class="section-title" style="font-size:0.92rem;">Mini Calendar</div>
+                <span id="mini-cal-label" class="pill"></span>
+              </div>
+              <div id="mini-cal-grid" class="mini-cal-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section id="view-calendar" class="hidden fade-in">
+        <div class="card hover-lift">
+          <div class="cal-header">
+            <button id="prev-month" class="btn">←</button>
+            <h2 id="cal-month-label" style="font-size:1.15rem;"></h2>
+            <button id="next-month" class="btn">→</button>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+        </div>
+      </section>
+
+      <!-- TRACKER -->
+      <section id="view-tracker" class="hidden fade-in">
+        <div class="card hover-lift">
+          <div class="section-title" style="margin-bottom:12px;">Habit Tracker</div>
+          <div class="tracker-setup">
+            <input id="tracker-name" class="field" type="text" placeholder="Habit name (e.g., Read)" />
+            <input id="tracker-start" class="field" type="date" title="From Date (optional)" />
+            <input id="tracker-end" class="field" type="date" title="To Date (optional)" />
+            <input id="tracker-days" class="field" type="number" placeholder="Or Days (e.g. 30)" style="width: 130px;" min="1" />
+            <button id="add-tracker-btn" class="btn btn-accent">Create</button>
+          </div>
+          
+          <div id="tracker-container" class="tracker-list"></div>
+        </div>
+      </section>
+
+      <!-- NOTES -->
+      <section id="view-notes" class="hidden fade-in">
+        <div id="notes-grid-view" class="card hover-lift">
+          <div class="notes-top">
+            <div class="section-title">Notes</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="note-search" class="field" type="search" placeholder="Search notes..." style="width:210px;" />
+              <button id="new-note-btn" class="btn btn-accent">+ New Note</button>
+            </div>
+          </div>
+          <div id="notes-grid" class="notes-grid"></div>
+        </div>
+
+        <div id="notes-editor-view" class="card hover-lift hidden">
+          <div class="editor-box">
+            <div class="editor-bar">
+              <button id="back-to-notes-btn" class="btn">← All Notes</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="add-checkbox-btn" class="btn" title="Add checkbox to selected text or insert a new one">☑️ Checkbox</button>
+                <button id="toggle-editor-mode-btn" class="btn hidden">Edit Raw Text</button>
+                <button id="editor-pin-btn" class="pin-btn">Pin</button>
+                <button id="editor-delete-btn" class="btn btn-danger">Delete</button>
+                <button id="save-note-btn" class="btn btn-accent">Save</button>
+              </div>
+            </div>
+            <input id="note-title-input" class="note-title-input" type="text" placeholder="Note title..." />
+            
+            <textarea id="note-editor" class="field note-area" placeholder="Write your note..."></textarea>
+            
+            <div id="keep-checklist-card" class="keep-checklist-card">
+              <div id="keep-items-list"></div>
+              <input id="new-check-item" class="add-check-item-input" type="text" placeholder="+ Add new checklist item and press Enter..." />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="hidden fade-in">
+        <div class="card hover-lift">
+          <div class="section-title" style="margin-bottom:16px;">App Settings</div>
+          <div class="settings-grid">
+            
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Skin / Style</div>
+                <div class="setting-desc">Switch between Default and Intelly (Sidebar)</div>
+              </div>
+              <select id="setting-skin" class="field">
+                <option value="default">Default (Dark/Light)</option>
+                <option value="intelly">Intelly (Pastel & Sidebar)</option>
+              </select>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Appearance Mode</div>
+                <div class="setting-desc">Toggle between dark and light mode</div>
+              </div>
+              <button id="theme-toggle" class="btn">☀️ Light</button>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-label">Time Format</div>
+                <div class="setting-desc">Choose between 12-hour or 24-hour clock</div>
+              </div>
+              <select id="setting-time-format" class="field">
+                <option value="12h">12-Hour (AM/PM)</option>
+                <option value="24h">24-Hour</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="milestone-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="section-title">Add Milestone</div>
+      <input id="milestone-title" class="field" type="text" placeholder="E.g., Final Exams, Project Due..." />
+      <input id="milestone-date" class="field" type="date" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button id="cancel-milestone-btn" class="btn">Cancel</button>
+        <button id="save-milestone-btn" class="btn btn-accent">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cal-add-modal" class="modal-backdrop">
+    <div class="modal">
+      <div id="cal-modal-title" class="section-title">Tasks for Date</div>
+      <div id="cal-modal-tasks" class="cal-modal-tasks"></div>
+      <div style="border-top: 1px solid var(--border); margin: 8px 0; padding-top: 12px;">
+        <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 8px;">Add New Task</div>
+        <input id="cal-task-title" class="field" type="text" placeholder="Task title..." style="margin-bottom:8px;" />
+        <input id="cal-task-cat" class="field" type="text" list="cat-suggestions" placeholder="Category (optional)" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button id="cal-cancel-btn" class="btn">Close</button>
+        <button id="cal-save-btn" class="btn btn-accent">Add Task</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-task-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="section-title">Edit Task</div>
+      <input id="edit-task-title" class="field" type="text" placeholder="Task title" />
+      <input id="edit-task-cat" class="field" type="text" list="cat-suggestions" placeholder="Category" />
+      <select id="edit-task-quick-date" class="field">
+        <option value="">Quick date...</option>
+        <option value="0">Today</option>
+        <option value="1">Tomorrow</option>
+        <option value="2">In 2 Days</option>
+        <option value="3">In 3 Days</option>
+        <option value="7">In 1 Week</option>
+      </select>
+      <input id="edit-task-date" class="field" type="date" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button id="cancel-edit-task-btn" class="btn">Cancel</button>
+        <button id="save-edit-task-btn" class="btn btn-accent">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="config-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="section-title">GitHub Vault Settings</div>
+      <p style="font-size:0.82rem;color:var(--muted);">
+        Saved locally in <code>gh_vault</code>. Requires a Fine-Grained PAT with <strong>Contents: Read and write</strong> on your repo.
+      </p>
+      <input id="cfg-owner" class="field" type="text" placeholder="GitHub username / owner" />
+      <input id="cfg-repo" class="field" type="text" placeholder="Repository name (default: mybrain)" />
+      <input id="cfg-branch" class="field" type="text" placeholder="Branch (default: main)" />
+      <input id="cfg-token" class="field" type="password" placeholder="Fine-Grained Personal Access Token" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button id="close-cfg-btn" class="btn">Cancel</button>
+        <button id="save-cfg-btn" class="btn btn-accent">Save & Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. STATE & VARIABLES ---
+    const CFG_KEY = 'gh_vault';
+    const TASKS_CACHE = 'cozy_tasks_cache_v1';
+    const NOTES_CACHE = 'cozy_notes_cache_v1';
+    const TRACKERS_CACHE = 'cozy_trackers_cache_v1';
+    const MILESTONES_CACHE = 'cozy_milestones_cache_v1';
+    const SETTINGS_KEY = 'cozy_settings_v1';
+
+    let cfg = loadCfg();
+    
+    let tasks = loadJson(TASKS_CACHE, []);
+    if (!Array.isArray(tasks)) tasks = [];
+    
+    let notesStore = loadJson(NOTES_CACHE, {});
+    if (typeof notesStore !== 'object' || notesStore === null) notesStore = {};
+    
+    let trackers = loadJson(TRACKERS_CACHE, []);
+    if (!Array.isArray(trackers)) trackers = [];
+
+    let milestones = loadJson(MILESTONES_CACHE, []);
+    if (!Array.isArray(milestones)) milestones = [];
+
+    let tasksSha = null;
+    let trackersSha = null;
+    let milestonesSha = null;
+    let isTasksSyncing = false;
+
+    let settings = loadJson(SETTINGS_KEY, { light: false, palette: 'terracotta', timeFormat: '12h', skin: 'default' });
+
+    let activeNotePath = null;
+    let editingTaskId = null;
+    let selectedCalIso = '';
+    let isRawTextMode = false;
+    let currentFilterCat = '';
+
+    const initNow = new Date();
+    let calYear = initNow.getFullYear();
+    let calMonth = initNow.getMonth();
+
+    // --- 2. UTILITIES ---
+    function loadCfg() {
+      const saved = loadJson(CFG_KEY, {});
+      return {
+        owner: saved.owner || '',
+        repo: saved.repo || 'mybrain',
+        branch: saved.branch || 'main',
+        token: saved.token || ''
+      };
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById('status-line');
+      if (el) el.textContent = msg;
+    }
+
+    function escapeHtml(str = '') {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function normalizeIsoDate(val = '') {
+      const s = String(val || '').trim();
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+      return '';
+    }
+
+    function formatIndianDate(val = '') {
+      const iso = normalizeIsoDate(val);
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function offsetIsoDate(daysOffset = 0) {
+      const base = new Date();
+      const target = new Date(base.getFullYear(), base.getMonth(), base.getDate() + Number(daysOffset || 0));
+      return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
+    }
+
+    function daysUntil(dateStr) {
+      const iso = normalizeIsoDate(dateStr);
+      if (!iso) return null;
+      const [y, m, d] = iso.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const cur = new Date();
+      const today = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate());
+      return Math.round((target - today) / 86400000);
+    }
+
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => { clearTimeout(timeout); func(...args); };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+
+    function formatPreview(body) {
+      if (!body) return 'Empty note';
+      let text = body.replace(/^---[\s\S]*?---/, '');
+      text = text.replace(/^[\s]*[-*][\s]*\[([ xX])\][\s]*(.*)$/gm, (match, state, content) => {
+        return (state.toLowerCase() === 'x' ? '☑ ' : '☐ ') + content;
+      });
+      text = text.replace(/^[\s]*[-*][\s]*(.*)$/gm, '• $1');
+      text = text.replace(/[#*`_~]/g, '');
+      return text.trim().slice(0, 200) || 'Empty note';
+    }
+
+    // --- 3. CLOCK ---
+    function updateClock() {
+      const d = new Date();
+      const is24h = settings.timeFormat === '24h';
+      const tEl = document.getElementById('clock-time');
+      const dEl = document.getElementById('clock-date');
+      if (tEl) tEl.textContent = d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: !is24h });
+      if (dEl) dEl.textContent = d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // --- 4. THEME & SETTINGS ---
+    function applySettings() {
+      document.body.classList.toggle('light', Boolean(settings.light));
+      document.body.classList.toggle('skin-intelly', settings.skin === 'intelly');
+      document.body.setAttribute('data-palette', settings.palette || 'terracotta');
+      
+      document.getElementById('theme-toggle').textContent = settings.light ? '🌙 Dark' : '☀️ Light';
+      document.getElementById('setting-time-format').value = settings.timeFormat;
+      document.getElementById('setting-skin').value = settings.skin || 'default';
+      
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      updateClock();
+
+      // Toggle layout visibility for Intelly vs Default
+      if (settings.skin === 'intelly') {
+        document.getElementById('default-header').style.display = 'none';
+        document.getElementById('default-toolbar').style.display = 'none';
+        document.getElementById('view-dashboard-intelly').style.display = 'grid';
+        document.getElementById('view-dashboard').style.display = 'none';
+      } else {
+        document.getElementById('default-header').style.display = 'flex';
+        document.getElementById('default-toolbar').style.display = 'flex';
+        document.getElementById('view-dashboard-intelly').style.display = 'none';
+        document.getElementById('view-dashboard').style.display = 'block';
+      }
+      
+      renderDashboard();
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => { settings.light = !settings.light; applySettings(); });
+    document.getElementById('setting-skin').addEventListener('change', (e) => { settings.skin = e.target.value; applySettings(); });
+    document.getElementById('setting-time-format').addEventListener('change', (e) => { settings.timeFormat = e.target.value; applySettings(); });
+
+    // --- 5. TABS NAVIGATION ---
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+      
+      const view = document.getElementById(`view-${tab}`);
+      if (view) { 
+        view.classList.remove('hidden'); 
+        view.classList.remove('fade-in'); 
+        void view.offsetWidth; 
+        view.classList.add('fade-in'); 
+      }
+
+      if (tab === 'dashboard') {
+        if (settings.skin === 'intelly') {
+          document.getElementById('view-dashboard-intelly').style.display = 'grid';
+        } else {
+          renderDashboard();
+        }
+      } else {
+        document.getElementById('view-dashboard-intelly').style.display = 'none';
+      }
+
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'tracker') renderTrackers();
+      if (tab === 'notes') showNotesGrid();
+      if (tab === 'settings') applySettings();
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('mini-cal-card').addEventListener('click', () => switchTab('calendar'));
+    
+    // Intelly specific event listeners
+    if (document.getElementById('intelly-add-task-btn')) {
+        document.getElementById('intelly-add-task-btn').addEventListener('click', () => {
+            // Switch to dashboard view, focus on input
+            document.getElementById('task-title').focus();
+        });
+    }
+
+    // --- 6. GITHUB API LOGIC ---
+    async function ghFetch(endpoint, options = {}) {
+      if (!cfg.owner || !cfg.repo || !cfg.token) throw new Error('Missing GitHub config');
+      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${endpoint}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      if (!res.ok) { const txt = await res.text(); throw new Error(`GitHub ${res.status}: ${txt.slice(0, 120)}`); }
+      return res.json();
+    }
+
+    function b64EncodeUtf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function b64DecodeUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function ghPutFile(path, contentStr, message, sha = null) {
+      const body = { message, content: b64EncodeUtf8(contentStr), branch: cfg.branch };
+      if (sha) body.sha = sha;
+      return ghFetch(`contents/${encodeURIComponent(path)}`, { method: 'PUT', body: JSON.stringify(body) });
+    }
+
+    async function ghDeleteFile(path, message) {
+      try {
+        const fileData = await ghFetch(`contents/${encodeURIComponent(path)}?ref=${encodeURIComponent(cfg.branch)}`);
+        return ghFetch(`contents/${encodeURIComponent(path)}`, { method: 'DELETE', body: JSON.stringify({ message, sha: fileData.sha, branch: cfg.branch }) });
+      } catch (err) {
+        if (String(err.message).includes('404')) return;
+        throw err;
+      }
+    }
+
+    // --- 7. SYNCING ---
+    async function syncAll() {
+      localStorage.setItem(TASKS_CACHE, JSON.stringify(tasks));
+      localStorage.setItem(NOTES_CACHE, JSON.stringify(notesStore));
+      localStorage.setItem(TRACKERS_CACHE, JSON.stringify(trackers));
+      localStorage.setItem(MILESTONES_CACHE, JSON.stringify(milestones));
+      
+      renderDashboard(); renderCalendar(); renderTrackers();
+      if (!document.getElementById('view-notes').classList.contains('hidden') && !document.getElementById('notes-grid-view').classList.contains('hidden')) renderNotesGrid();
+
+      if (!cfg.owner || !cfg.repo || !cfg.token) { setStatus('Local cache'); return; }
+
+      try {
+        setStatus('Syncing...');
+        // Tasks
+        try {
+          const tFile = await ghFetch(`contents/tasks.json?ref=${encodeURIComponent(cfg.branch)}`);
+          tasksSha = tFile.sha;
+          tasks = JSON.parse(b64DecodeUtf8(tFile.content));
+          if (!Array.isArray(tasks)) tasks = [];
+        } catch (err) {
+          if (!String(err.message).includes('404')) throw err;
+          const res = await ghPutFile('tasks.json', JSON.stringify(tasks, null, 2), 'Initialize tasks.json', null);
+          tasksSha = res.content.sha;
+        }
+
+        // Trackers
+        try {
+          const trFile = await ghFetch(`contents/trackers.json?ref=${encodeURIComponent(cfg.branch)}`);
+          trackersSha = trFile.sha;
+          trackers = JSON.parse(b64DecodeUtf8(trFile.content));
+          if (!Array.isArray(trackers)) trackers = [];
+        } catch (err) {
+          if (!String(err.message).includes('404')) throw err;
+          const res = await ghPutFile('trackers.json', JSON.stringify(trackers, null, 2), 'Initialize trackers.json', null);
+          trackersSha = res.content.sha;
+        }
+
+        // Milestones
+        try {
+          const mFile = await ghFetch(`contents/milestones.json?ref=${encodeURIComponent(cfg.branch)}`);
+          milestonesSha = mFile.sha;
+          milestones = JSON.parse(b64DecodeUtf8(mFile.content));
+          if (!Array.isArray(milestones)) milestones = [];
+        } catch (err) {
+          if (!String(err.message).includes('404')) throw err;
+          const res = await ghPutFile('milestones.json', JSON.stringify(milestones, null, 2), 'Initialize milestones.json', null);
+          milestonesSha = res.content.sha;
+        }
+
+        // Notes
+        const dirItems = await ghFetch(`contents?ref=${encodeURIComponent(cfg.branch)}`);
+        const mdFiles = Array.isArray(dirItems) ? dirItems.filter(f => f.type === 'file' && /\.md$/i.test(f.name)) : [];
+        const fetchPromises = mdFiles.map(async (item) => {
+          const fileData = await ghFetch(`contents/${encodeURIComponent(item.path)}?ref=${encodeURIComponent(cfg.branch)}`);
+          const raw = b64DecodeUtf8(fileData.content);
+          const parsed = parseNoteMarkdown(item.name, raw);
+          return { path: item.path, data: { name: item.name, title: parsed.title, pinned: parsed.pinned, body: parsed.body, sha: fileData.sha } };
+        });
+
+        const results = await Promise.all(fetchPromises);
+        notesStore = {};
+        results.forEach(res => { notesStore[res.path] = res.data; });
+        localStorage.setItem(NOTES_CACHE, JSON.stringify(notesStore));
+        
+        renderDashboard(); renderCalendar(); renderTrackers(); renderNotesGrid();
+        setStatus('Synced ✓');
+      } catch (err) {
+        setStatus(`Sync error: ${err.message}`);
+      }
+    }
+
+    const debouncedSync = (type) => {
+      const config = {
+        tasks: { data: tasks, path: 'tasks.json', sha: tasksSha, setSha: (s) => tasksSha = s },
+        trackers: { data: trackers, path: 'trackers.json', sha: trackersSha, setSha: (s) => trackersSha = s },
+        milestones: { data: milestones, path: 'milestones.json', sha: milestonesSha, setSha: (s) => milestonesSha = s }
+      }[type];
+
+      if (!config) return;
+      
+      localStorage.setItem(type === 'tasks' ? TASKS_CACHE : type === 'trackers' ? TRACKERS_CACHE : MILESTONES_CACHE, JSON.stringify(config.data));
+      if (!cfg.owner || !cfg.repo || !cfg.token) return;
+      if (type === 'tasks' && isTasksSyncing) return;
+
+      if (type === 'tasks') isTasksSyncing = true;
+
+      try {
+        setStatus(`Saving ${type}...`);
+        let success = false; let retries = 0;
+        const executeSync = async () => {
+          while (!success && retries < 3) {
+            try {
+              const res = await ghPutFile(config.path, JSON.stringify(config.data, null, 2), `Update ${config.path}`, config.sha);
+              config.setSha(res.content.sha); success = true; setStatus('Synced ✓');
+            } catch (err) {
+              if (String(err.message).includes('409')) {
+                const existing = await ghFetch(`contents/${config.path}?ref=${encodeURIComponent(cfg.branch)}`);
+                config.setSha(existing.sha); retries++;
+              } else { throw err; }
+            }
+          }
+        };
+        executeSync().catch(err => setStatus(`Save error: ${err.message}`)).finally(() => { if (type === 'tasks') isTasksSyncing = false; });
+      } catch (err) { setStatus(`Save error: ${err.message}`); }
+    };
+
+    const debouncedSyncTasks = debounce(() => debouncedSync('tasks'), 1500);
+    const debouncedSyncTrackers = debounce(() => debouncedSync('trackers'), 1500);
+    const debouncedSyncMilestones = debounce(() => debouncedSync('milestones'), 1500);
+
+    // --- 8. MILESTONE LOGIC ---
+    const milestoneModal = document.getElementById('milestone-modal');
+    document.getElementById('add-milestone-btn').addEventListener('click', () => {
+      document.getElementById('milestone-title').value = '';
+      document.getElementById('milestone-date').value = '';
+      milestoneModal.classList.add('open');
+    });
+    document.getElementById('cancel-milestone-btn').addEventListener('click', () => milestoneModal.classList.remove('open'));
+    document.getElementById('save-milestone-btn').addEventListener('click', () => {
+      const title = document.getElementById('milestone-title').value.trim();
+      const date = document.getElementById('milestone-date').value;
+      if (!title || !date) return;
+      milestones.push({ id: Date.now().toString(), title, date });
+      milestoneModal.classList.remove('open');
+      renderMilestones();
+      debouncedSyncMilestones();
+    });
+
+    function renderMilestones() {
+      const container = document.getElementById('milestone-list');
+      const intellyContainer = document.getElementById('intelly-milestone-list');
+      
+      if (milestones.length === 0) {
+        if (container) container.innerHTML = '<div style="font-size:0.82rem; color:var(--muted); padding:10px 0;">No milestones yet. Add exams or project deadlines!</div>';
+        if (intellyContainer) intellyContainer.innerHTML = '<div style="font-size:0.82rem; opacity:0.7;">No milestones yet.</div>';
+        return;
+      }
+
+      const sorted = [...milestones].sort((a, b) => new Date(a.date) - new Date(b.date));
+      
+      const html = sorted.map(m => {
+        const daysLeft = daysUntil(m.date);
+        const daysText = daysLeft > 0 ? daysLeft : daysLeft === 0 ? 'Today' : 'Past';
+        return `
+          <div style="background: rgba(255,255,255,0.4); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:0.85rem; font-weight:700;">${escapeHtml(m.title)}</div>
+              <div style="font-size:0.75rem; opacity:0.7;">${formatIndianDate(m.date)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.2rem; font-weight:800;">${daysText}</div>
+              <div style="font-size:0.6rem; text-transform:uppercase; font-weight:700; opacity:0.7;">${daysLeft === 1 ? 'Day Left' : daysLeft > 1 ? 'Days Left' : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (container) {
+        container.innerHTML = sorted.map(m => {
+          const daysLeft = daysUntil(m.date);
+          const daysText = daysLeft > 0 ? daysLeft : daysLeft === 0 ? 'Today' : 'Past';
+          return `
+            <div class="milestone-card">
+              <div>
+                <div class="milestone-title">${escapeHtml(m.title)}</div>
+                <div class="milestone-days">${daysText}</div>
+                <div class="milestone-label">${daysLeft === 1 ? 'Day Left' : daysLeft > 1 ? 'Days Left' : ''}</div>
+              </div>
+              <div style="text-align:right; margin-top:8px;">
+                 <span onclick="deleteMilestone('${m.id}')" style="cursor:pointer; font-size:0.8rem; color:var(--urgent);">✕</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      if (intellyContainer) {
+        intellyContainer.innerHTML = html;
+      }
+    }
+
+    window.deleteMilestone = function(id) {
+      if(!confirm('Remove milestone?')) return;
+      milestones = milestones.filter(m => m.id !== id);
+      renderMilestones();
+      debouncedSyncMilestones();
+    };
+
+    // --- 9. TRACKER LOGIC ---
+    document.getElementById('add-tracker-btn').addEventListener('click', () => {
+      const name = document.getElementById('tracker-name').value.trim();
+      let start = document.getElementById('tracker-start').value;
+      let end = document.getElementById('tracker-end').value;
+      const daysInput = document.getElementById('tracker-days').value;
+      let days = parseInt(daysInput);
+      let isCountMode = false;
+
+      if (!name) { alert('Please enter a habit name.'); return; }
+
+      if (!start) start = offsetIsoDate(0);
+
+      if (!end) {
+        const startDate = new Date(start + 'T00:00:00');
+        if (!isNaN(days) && days > 0) {
+          isCountMode = true;
+          const endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + days - 1);
+          end = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+        } else {
+          const endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 29);
+          end = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
+        }
+      }
+
+      if (end < start) { alert('End date cannot be before start date.'); return; }
+
+      trackers.push({ id: Date.now().toString(), name, start, end, checked: {}, isCountMode, pinned: false });
+      
+      document.getElementById('tracker-name').value = '';
+      document.getElementById('tracker-start').value = '';
+      document.getElementById('tracker-end').value = '';
+      document.getElementById('tracker-days').value = '';
+      
+      renderTrackers();
+      debouncedSyncTrackers();
+    });
+
+    function renderTrackers() {
+      const container = document.getElementById('tracker-container');
+      if (!container) return;
+
+      if (trackers.length === 0) {
+        container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">No trackers yet. Create one above!</div>';
+        return;
+      }
+
+      const sorted = [...trackers].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const todayStr = offsetIsoDate(0);
+
+      let html = '';
+
+      sorted.forEach(tr => {
+        if (!tr.start || !tr.end) return;
+        
+        const startDate = new Date(tr.start + 'T00:00:00');
+        const endDate = new Date(tr.end + 'T00:00:00');
+        const today = new Date(todayStr + 'T00:00:00');
+
+        const diffTime = endDate - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        let daysLeftText = '';
+        if (diffDays > 0) {
+          daysLeftText = `<span class="pill" style="border-color:var(--accent); color:var(--accent);">${diffDays} days left</span>`;
+        } else if (diffDays === 0) {
+          daysLeftText = `<span class="pill" style="border-color:var(--warn); color:var(--warn);">Ends today</span>`;
+        } else {
+          daysLeftText = `<span class="pill" style="border-color:var(--muted); color:var(--muted);">Ended</span>`;
+        }
+
+        let daysHtml = '';
+        let currentDate = new Date(startDate);
+        let totalDays = 0;
+        let checkedDays = 0;
+        let dayCounter = 1;
+
+        while (currentDate <= endDate) {
+          const iso = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
+          const isChecked = tr.checked[iso];
+          if (isChecked) checkedDays++;
+          totalDays++;
+
+          const displayLabel = tr.isCountMode ? dayCounter : currentDate.getDate();
+          daysHtml += `<div class="tracker-day ${isChecked ? 'checked' : ''}" onclick="toggleTracker('${tr.id}', '${iso}')" title="${formatIndianDate(iso)}">${displayLabel}</div>`;
+          
+          currentDate.setDate(currentDate.getDate() + 1);
+          dayCounter++;
+        }
+
+        const percentage = totalDays === 0 ? 0 : Math.round((checkedDays / totalDays) * 100);
+
+        html += `
+          <div class="tracker-card">
+            <div class="tracker-header">
+              <div class="tracker-title">
+                <button class="pin-tracker-btn" onclick="togglePinTracker('${tr.id}')" title="Pin Tracker">${tr.pinned ? '📌' : '📍'}</button>
+                ${escapeHtml(tr.name)} ${daysLeftText}
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:0.75rem; color:var(--muted); font-weight:600;">${percentage}% Complete</span>
+                <button class="btn btn-sm btn-danger" onclick="deleteTracker('${tr.id}')">✕</button>
+              </div>
+            </div>
+            
+            <div class="tracker-progress-wrapper">
+              <div class="tracker-progress-bar">
+                <div class="tracker-progress-fill" style="width: ${percentage}%;"></div>
+              </div>
+            </div>
+
+            <div class="tracker-days-grid">
+              ${daysHtml}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    window.togglePinTracker = function(id) {
+      const tr = trackers.find(t => t.id === id);
+      if (!tr) return;
+      tr.pinned = !tr.pinned;
+      renderTrackers();
+      debouncedSyncTrackers();
+    };
+
+    window.toggleTracker = function(id, iso) {
+      const tr = trackers.find(t => t.id === id);
+      if (!tr) return;
+      tr.checked[iso] = !tr.checked[iso];
+      renderTrackers();
+      debouncedSyncTrackers();
+    };
+
+    window.deleteTracker = function(id) {
+      if (!confirm('Delete this tracker?')) return;
+      trackers = trackers.filter(t => t.id !== id);
+      renderTrackers();
+      debouncedSyncTrackers();
+    };
+
+    // --- 10. DASHBOARD ---
+    function renderDashboard() {
+      renderMilestones();
+
+      const openTasks = tasks.filter(t => !t.done);
+      const doneTasks = tasks.filter(t => t.done);
+      const dueSoon = openTasks.filter(t => { const diff = daysUntil(t.due); return diff !== null && diff <= 3; });
+
+      // Default Dashboard Updates
+      const statLeft = document.getElementById('stat-left');
+      const statDue = document.getElementById('stat-due');
+      const statDone = document.getElementById('stat-done');
+      
+      if (statLeft) statLeft.textContent = openTasks.length;
+      if (statDue) statDue.textContent = dueSoon.length;
+      if (statDone) statDone.textContent = doneTasks.length;
+      
+      // Intelly Dashboard Updates
+      const iStatLeft = document.getElementById('intelly-stat-left');
+      const iStatDue = document.getElementById('intelly-stat-due');
+      const iStatDone = document.getElementById('intelly-stat-done');
+      
+      if (iStatLeft) iStatLeft.textContent = openTasks.length;
+      if (iStatDue) iStatDue.textContent = dueSoon.length;
+      if (iStatDone) iStatDone.textContent = doneTasks.length;
+
+      const catFilter = document.getElementById('filter-cat');
+      const cats = [...new Set(tasks.map(t => t.category).filter(Boolean))];
+      if (catFilter) {
+        catFilter.innerHTML = `<option value="">All Categories</option>` + cats.map(c => `<option value="${escapeHtml(c)}" ${currentFilterCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+      }
+
+      const filteredOpen = openTasks.filter(t => !currentFilterCat || t.category === currentFilterCat);
+      const remCount = document.getElementById('rem-count');
+      if (remCount) remCount.textContent = `${filteredOpen.length} left`;
+
+      renderMiniCalendar();
+
+      const pinnedNotes = Object.entries(notesStore).filter(([, n]) => n.pinned).map(([path, n]) => ({ path, ...n }));
+      
+      // Default Pinned
+      const pinnedCard = document.getElementById('dash-pinned-card');
+      const pinnedGrid = document.getElementById('dash-pinned-grid');
+      if (pinnedCard && pinnedGrid) {
+        document.getElementById('pinned-count').textContent = `${pinnedNotes.length}`;
+        if (pinnedNotes.length > 0) {
+          pinnedCard.classList.remove('hidden');
+          pinnedGrid.innerHTML = pinnedNotes.map(n => `
+            <div class="pinned-card" data-open-note="${escapeHtml(n.path)}">
+              <div class="note-card-title">${escapeHtml(n.title)}</div>
+              <div class="note-preview">${escapeHtml(formatPreview(n.body))}</div>
+            </div>
+          `).join('');
+          pinnedGrid.querySelectorAll('.pinned-card').forEach(el => {
+            el.addEventListener('click', () => { switchTab('notes'); openNoteEditor(el.dataset.openNote); });
+          });
+        } else { pinnedCard.classList.add('hidden'); }
+      }
+
+      // Intelly Pinned
+      const intellyPinned = document.getElementById('intelly-pinned-grid');
+      if (intellyPinned) {
+        intellyPinned.innerHTML = pinnedNotes.length ? pinnedNotes.map(n => `
+          <div class="pinned-card" style="background:rgba(255,255,255,0.6); border:none;" data-open-note="${escapeHtml(n.path)}">
+            <div class="note-card-title" style="font-size:0.85rem;">${escapeHtml(n.title)}</div>
+            <div class="note-preview" style="font-size:0.75rem; -webkit-line-clamp:2;">${escapeHtml(formatPreview(n.body))}</div>
+          </div>
+        `).join('') : '<div style="font-size:0.82rem; opacity:0.7;">No pinned notes.</div>';
+        
+        intellyPinned.querySelectorAll('.pinned-card').forEach(el => {
+          el.addEventListener('click', () => { switchTab('notes'); openNoteEditor(el.dataset.openNote); });
+        });
+      }
+
+      // Task Lists
+      const remList = document.getElementById('rem-list');
+      if (remList) remList.innerHTML = filteredOpen.length ? filteredOpen.map(renderTaskRow).join('') : '<p style="color:var(--muted);font-size:0.88rem;">No tasks found.</p>';
+
+      const intellyRemList = document.getElementById('intelly-rem-list');
+      if (intellyRemList) intellyRemList.innerHTML = filteredOpen.length ? filteredOpen.map(renderIntellyTaskRow).join('') : '<p style="color:var(--muted);font-size:0.88rem;">No tasks.</p>';
+
+      const doneList = document.getElementById('done-list');
+      if (doneList) doneList.innerHTML = doneTasks.length ? doneTasks.map(renderTaskRow).join('') : '<p style="color:var(--muted);font-size:0.88rem;">No completed tasks.</p>';
+
+      // Bind events
+      document.querySelectorAll('[data-toggle-task]').forEach(btn => {
+        btn.addEventListener('click', () => { const target = tasks.find(t => t.id === btn.dataset.toggleTask); if (target) { target.done = !target.done; debouncedSyncTasks(); } });
+      });
+      document.querySelectorAll('[data-edit-task]').forEach(btn => {
+        btn.addEventListener('click', () => openEditTaskModal(btn.dataset.editTask));
+      });
+      document.querySelectorAll('[data-del-task]').forEach(btn => {
+        btn.addEventListener('click', () => { tasks = tasks.filter(t => t.id !== btn.dataset.delTask); debouncedSyncTasks(); });
+      });
+    }
+
+    const filterCat = document.getElementById('filter-cat');
+    if (filterCat) filterCat.addEventListener('change', (e) => { currentFilterCat = e.target.value; renderDashboard(); });
+
+    function renderTaskRow(t) {
+      const iso = normalizeIsoDate(t.due);
+      const indDate = formatIndianDate(iso);
+      const diff = daysUntil(iso);
+      let dueBadge = '';
+      if (!t.done && diff !== null) {
+        const label = diff < 0 ? `${Math.abs(diff)}d overdue` : diff === 0 ? 'Due today' : `${diff}d left`;
+        dueBadge = `<span class="badge-due ${diff <= 3 ? 'soon' : ''}">${label}</span>`;
+      }
+      return `
+        <div class="task-item">
+          <div class="task-left">
+            <button class="check-btn ${t.done ? 'done' : ''}" data-toggle-task="${escapeHtml(t.id)}">${t.done ? '✓' : ''}</button>
+            <div>
+              <div class="task-title ${t.done ? 'done' : ''}">${escapeHtml(t.title)}</div>
+              <div class="task-meta">
+                ${t.category ? `<span class="badge-cat">${escapeHtml(t.category)}</span>` : ''}
+                ${indDate ? `<span class="badge-date">${escapeHtml(indDate)}</span>` : ''}
+                ${dueBadge}
+              </div>
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="btn btn-sm" data-edit-task="${escapeHtml(t.id)}" style="padding:2px 6px; font-size:0.65rem;">Edit</button>
+            <button class="btn btn-sm btn-danger" data-del-task="${escapeHtml(t.id)}" style="padding:2px 6px; font-size:0.65rem;">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIntellyTaskRow(t) {
+      const iso = normalizeIsoDate(t.due);
+      const indDate = formatIndianDate(iso);
+      const diff = daysUntil(iso);
+      let timeBadge = '';
+      if (!t.done && diff !== null) {
+        const label = diff < 0 ? 'Overdue' : diff === 0 ? 'Today' : `${diff}d left`;
+        timeBadge = `<div class="intelly-task-time" ${diff <= 3 ? 'style="background:#fce4e8; color:#be123c;"' : ''}>${label}</div>`;
+      }
+      return `
+        <div class="intelly-task-item">
+          <div class="intelly-task-left">
+            <button class="intelly-check ${t.done ? 'done' : ''}" data-toggle-task="${escapeHtml(t.id)}">${t.done ? '✓' : ''}</button>
+            <div>
+              <div class="intelly-task-title ${t.done ? 'done' : ''}">${escapeHtml(t.title)}</div>
+              ${t.category ? `<div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${escapeHtml(t.category)}</div>` : ''}
+            </div>
+          </div>
+          ${timeBadge}
+        </div>
+      `;
+    }
+
+    // --- 11. MINI CALENDAR ---
+    function renderMiniCalendar() {
+      const cur = new Date(); const y = cur.getFullYear(); const m = cur.getMonth(); const todayDay = cur.getDate();
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const label = document.getElementById('mini-cal-label'); const grid = document.getElementById('mini-cal-grid');
+      
+      const intellyLabel = document.getElementById('intelly-mini-cal-label'); const intellyGrid = document.getElementById('intelly-mini-cal-grid');
+
+      const firstDay = new Date(y, m, 1).getDay(); const totalDays = new Date(y, m + 1, 0).getDate();
+      const dows = ['S','M','T','W','T','F','S'];
+
+      let html = dows.map(d => `<div class="mini-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += `<div class="mini-day empty"></div>`;
+
+      for (let day = 1; day <= totalDays; day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const hasTask = tasks.some(t => normalizeIsoDate(t.due) === iso && !t.done);
+        const isToday = day === todayDay;
+        html += `<div class="mini-day ${isToday ? 'today' : ''} ${hasTask ? 'has-task' : ''}">${day}</div>`;
+      }
+      
+      if (label && grid) {
+        label.textContent = `${months[m]} ${y}`;
+        grid.innerHTML = html;
+      }
+      
+      if (intellyLabel && intellyGrid) {
+        intellyLabel.textContent = `${months[m]} ${y}`;
+        intellyGrid.innerHTML = html;
+      }
+    }
+
+    // --- 12. FULL CALENDAR ---
+    const calAddModal = document.getElementById('cal-add-modal');
+
+    function renderCalendar() {
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const labelEl = document.getElementById('cal-month-label'); const gridEl = document.getElementById('cal-grid');
+      if (!labelEl || !gridEl) return;
+
+      labelEl.textContent = `${monthNames[calMonth]} ${calYear}`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay(); const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; const todayRef = new Date();
+
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(calMonth + 1).padStart(2, '0'); const dd = String(day).padStart(2, '0');
+        const iso = `${calYear}-${mm}-${dd}`;
+        const isToday = calYear === todayRef.getFullYear() && calMonth === todayRef.getMonth() && day === todayRef.getDate();
+        const dayTasks = tasks.filter(t => normalizeIsoDate(t.due) === iso);
+
+        const maxChips = 3;
+        const chips = dayTasks.slice(0, maxChips).map(t => `<div class="cal-chip ${t.done ? 'done' : ''}" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</div>`).join('');
+        const extra = dayTasks.length - maxChips;
+        const more = extra > 0 ? `<div class="cal-more">+${extra} more</div>` : '';
+
+        html += `
+          <div class="cal-cell ${isToday ? 'today' : ''}" data-cal-iso="${iso}">
+            <div class="cal-day-num"><span>${day}</span></div>
+            ${chips} ${more}
+          </div>
+        `;
+      }
+      gridEl.innerHTML = html;
+      gridEl.querySelectorAll('.cal-cell[data-cal-iso]').forEach(cell => { cell.addEventListener('click', () => openCalModal(cell.dataset.calIso)); });
+    }
+
+    function openCalModal(iso) {
+      selectedCalIso = iso;
+      document.getElementById('cal-modal-title').textContent = `Tasks for ${formatIndianDate(iso)}`;
+      document.getElementById('cal-task-title').value = ''; document.getElementById('cal-task-cat').value = '';
+      
+      const dayTasks = tasks.filter(t => normalizeIsoDate(t.due) === iso);
+      const taskContainer = document.getElementById('cal-modal-tasks');
+      
+      if (dayTasks.length > 0) {
+        taskContainer.innerHTML = dayTasks.map(t => `
+          <div class="task-item" style="padding: 6px 10px;">
+            <div class="task-left">
+              <button class="check-btn ${t.done ? 'done' : ''}" onclick="toggleCalTask('${t.id}')">${t.done ? '✓' : ''}</button>
+              <div class="task-title ${t.done ? 'done' : ''}" style="font-size:0.85rem;">${escapeHtml(t.title)}</div>
+            </div>
+          </div>
+        `).join('');
+      } else { taskContainer.innerHTML = '<div style="font-size:0.8rem; color:var(--muted); padding:4px;">No tasks for this date.</div>'; }
+
+      calAddModal.classList.add('open');
+      document.getElementById('cal-task-title').focus();
+    }
+
+    window.toggleCalTask = function(id) {
+      const target = tasks.find(t => t.id === id);
+      if (target) { target.done = !target.done; openCalModal(selectedCalIso); debouncedSyncTasks(); }
+    };
+
+    document.getElementById('cal-cancel-btn').addEventListener('click', () => { selectedCalIso = ''; calAddModal.classList.remove('open'); });
+    document.getElementById('cal-save-btn').addEventListener('click', () => {
+      const title = document.getElementById('cal-task-title').value.trim(); const cat = document.getElementById('cal-task-cat').value.trim();
+      if (!title || !selectedCalIso) return;
+      tasks.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, category: cat, due: selectedCalIso, done: false });
+      selectedCalIso = ''; calAddModal.classList.remove('open'); debouncedSyncTasks();
+    });
+
+    document.getElementById('prev-month').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+    document.getElementById('next-month').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+
+    // --- 13. TASK ADD & EDIT ---
+    document.getElementById('task-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const titleEl = document.getElementById('task-title'); const catEl = document.getElementById('task-cat');
+      const dateEl = document.getElementById('task-date'); const quickEl = document.getElementById('task-quick-date');
+      const title = titleEl.value.trim(); if (!title) return;
+      const chosenDate = normalizeIsoDate(dateEl.value) || (quickEl.value !== '' ? offsetIsoDate(Number(quickEl.value)) : '');
+      tasks.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, title, category: catEl.value.trim(), due: chosenDate, done: false });
+      titleEl.value = ''; quickEl.value = ''; debouncedSyncTasks();
+    });
+
+    document.getElementById('clear-done-btn').addEventListener('click', () => { tasks = tasks.filter(t => !t.done); debouncedSyncTasks(); });
+
+    const editTaskModal = document.getElementById('edit-task-modal');
+    function openEditTaskModal(id) {
+      const target = tasks.find(t => t.id === id); if (!target) return;
+      editingTaskId = id;
+      document.getElementById('edit-task-title').value = target.title || '';
+      document.getElementById('edit-task-cat').value = target.category || '';
+      document.getElementById('edit-task-quick-date').value = '';
+      document.getElementById('edit-task-date').value = normalizeIsoDate(target.due);
+      editTaskModal.classList.add('open');
+      document.getElementById('edit-task-title').focus();
+    }
+
+    document.getElementById('cancel-edit-task-btn').addEventListener('click', () => { editingTaskId = null; editTaskModal.classList.remove('open'); });
+    document.getElementById('save-edit-task-btn').addEventListener('click', () => {
+      if (!editingTaskId) return;
+      const target = tasks.find(t => t.id === editingTaskId); if (!target) return;
+      const newTitle = document.getElementById('edit-task-title').value.trim(); if (!newTitle) return;
+      target.title = newTitle; target.category = document.getElementById('edit-task-cat').value.trim();
+      target.due = normalizeIsoDate(document.getElementById('edit-task-date').value);
+      editingTaskId = null; editTaskModal.classList.remove('open'); debouncedSyncTasks();
+    });
+
+    document.getElementById('edit-task-quick-date').addEventListener('change', e => { if (e.target.value !== '') document.getElementById('edit-task-date').value = offsetIsoDate(Number(e.target.value)); });
+    document.getElementById('task-quick-date').addEventListener('change', e => { if (e.target.value !== '') document.getElementById('task-date').value = offsetIsoDate(Number(e.target.value)); });
+
+    // --- 14. NOTES ---
+    function parseNoteMarkdown(filename, rawText) {
+      const baseTitle = filename.replace(/\.md$/i, ''); let pinned = false; let title = baseTitle; let body = rawText || '';
+      const fmMatch = body.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+      if (fmMatch) {
+        const fm = fmMatch[1];
+        const pinMatch = fm.match(/^pinned:\s*(true|false)\s*$/mi); if (pinMatch) pinned = pinMatch[1].toLowerCase() === 'true';
+        const titleMatch = fm.match(/^title:\s*(.+)\s*$/mi); if (titleMatch) title = titleMatch[1].trim().replace(/^["']|["']$/g, '');
+        body = body.slice(fmMatch[0].length);
+      }
+      return { title: title || baseTitle, pinned, body };
+    }
+
+    function serializeNoteMarkdown({ title, pinned, body }) {
+      const cleanTitle = (title || 'Untitled').trim() || 'Untitled';
+      return ['---', `title: "${cleanTitle.replace(/"/g, '\\"')}"`, `pinned: ${Boolean(pinned)}`, '---', '', body || ''].join('\n');
+    }
+
+    function slugifyFilename(title) {
+      const cleaned = (title || 'untitled').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+      return `${cleaned || 'untitled'}.md`;
+    }
+
+    function showNotesGrid() {
+      activeNotePath = null;
+      document.getElementById('notes-grid-view').classList.remove('hidden');
+      document.getElementById('notes-editor-view').classList.add('hidden');
+      renderNotesGrid();
+    }
+
+    async function persistPinChange(path, note) {
+      localStorage.setItem(NOTES_CACHE, JSON.stringify(notesStore)); renderNotesGrid(); renderDashboard();
+      if (cfg.owner && cfg.repo && cfg.token) {
+        try {
+          setStatus(note.pinned ? 'Pinning note...' : 'Unpinning note...');
+          const res = await ghPutFile(path, serializeNoteMarkdown(note), `Pin=${note.pinned} for ${path}`, note.sha);
+          note.sha = res.content.sha; localStorage.setItem(NOTES_CACHE, JSON.stringify(notesStore)); setStatus('Synced ✓');
+        } catch (err) { setStatus(`Pin sync error: ${err.message}`); }
+      }
+    }
+
+    function renderNotesGrid() {
+      const q = (document.getElementById('note-search').value || '').trim().toLowerCase();
+      const entries = Object.entries(notesStore).map(([path, n]) => ({ path, ...n }))
+        .filter(n => !q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q))
+        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.title.localeCompare(b.title));
+
+      const grid = document.getElementById('notes-grid');
+      if (!entries.length) { grid.innerHTML = '<p style="color:var(--muted);font-size:0.88rem;">No notes yet. Click "+ New Note".</p>'; return; }
+
+      grid.innerHTML = entries.map(n => `
+        <div class="note-card" data-open-path="${escapeHtml(n.path)}">
+          <div>
+            <div class="note-card-top">
+              <div class="note-card-title">${escapeHtml(n.title)}</div>
+              <button class="pin-btn ${n.pinned ? 'pinned' : ''}" data-pin-path="${escapeHtml(n.path)}">${n.pinned ? '★ Pinned' : 'Pin'}</button>
+            </div>
+            <div class="note-preview">${escapeHtml(formatPreview(n.body))}</div>
+          </div>
+          <div class="note-card-foot">
+            <span style="font-size:0.73rem;color:var(--muted);">${n.pinned ? 'Pinned' : 'Note'}</span>
+            <button class="btn btn-danger btn-sm" data-del-note="${escapeHtml(n.path)}">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.note-card').forEach(card => { card.addEventListener('click', () => openNoteEditor(card.dataset.openPath)); });
+      grid.querySelectorAll('[data-pin-path]').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation(); const p = btn.dataset.pinPath; const note = notesStore[p]; if (!note) return;
+          note.pinned = !note.pinned; await persistPinChange(p, note);
+        });
+      });
+      grid.querySelectorAll('[data-del-note]').forEach(btn => {
+        btn.addEventListener('click', async e => { e.stopPropagation(); await deleteNoteByPath(btn.dataset.delNote); });
+      });
+    }
+
+    document.getElementById('note-search').addEventListener('input', renderNotesGrid);
+
+    // --- 15. CHECKLIST & EDITOR LOGIC ---
+    function getNoteCheckboxItems() {
+      const text = document.getElementById('note-editor').value || ''; const out = [];
+      text.split('\n').forEach((line, idx) => {
+        const m = line.match(/^\s*-\s*\[([ xX])\]\s*(.*)$/);
+        if (m) out.push({ idx, checked: m[1].toLowerCase() === 'x', text: m[2] });
+      });
+      return out;
+    }
+
+    function updateEditorMode() {
+      const textarea = document.getElementById('note-editor'); const checklistCard = document.getElementById('keep-checklist-card');
+      const toggleBtn = document.getElementById('toggle-editor-mode-btn'); const items = getNoteCheckboxItems();
+
+      if (items.length === 0) {
+        isRawTextMode = true; textarea.classList.remove('hidden'); checklistCard.classList.remove('open'); toggleBtn.classList.add('hidden'); return;
+      }
+
+      toggleBtn.classList.remove('hidden'); toggleBtn.textContent = isRawTextMode ? 'View Checklist' : 'Edit Raw Text';
+      
+      if (isRawTextMode) { textarea.classList.remove('hidden'); checklistCard.classList.remove('open'); } 
+      else {
+        textarea.classList.add('hidden'); checklistCard.classList.add('open');
+        const listEl = document.getElementById('keep-items-list');
+        listEl.innerHTML = items.map(it => `
+          <label class="keep-check-row ${it.checked ? 'checked' : ''}">
+            <input type="checkbox" ${it.checked ? 'checked' : ''} data-line-idx="${it.idx}" />
+            <span>${escapeHtml(it.text || 'Item')}</span>
+          </label>
+        `).join('');
+
+        listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const lines = textarea.value.split('\n'); const idx = Number(cb.dataset.lineIdx);
+            lines[idx] = lines[idx].replace(/^\s*-\s*\[[ xX]\]/, cb.checked ? '- [x]' : '- [ ]');
+            textarea.value = lines.join('\n'); updateEditorMode(); debouncedAutoSave();
+          });
+        });
+      }
+    }
+
+    document.getElementById('toggle-editor-mode-btn').addEventListener('click', () => { isRawTextMode = !isRawTextMode; updateEditorMode(); });
+    document.getElementById('note-editor').addEventListener('input', () => { if (!isRawTextMode) updateEditorMode(); debouncedAutoSave(); });
+    document.getElementById('note-title-input').addEventListener('input', () => { debouncedAutoSave(); });
+
+    document.getElementById('new-check-item').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const val = e.target.value.trim(); if (!val) return;
+        const textarea = document.getElementById('note-editor');
+        textarea.value += `\n- [ ] ${val}`; e.target.value = ''; updateEditorMode(); debouncedAutoSave();
+      }
+    });
+
+    document.getElementById('add-checkbox-btn').addEventListener('click', () => {
+      const textarea = document.getElementById('note-editor'); const start = textarea.selectionStart; const end = textarea.selectionEnd; const text = textarea.value;
+      if (start === end) {
+        const before = text.substring(0, start); const after = text.substring(start);
+        const prefix = (before.length > 0 && !before.endsWith('\n')) ? '\n- [ ] ' : '- [ ] ';
+        textarea.value = before + prefix + after; textarea.selectionStart = textarea.selectionEnd = start + prefix.length;
+      } else {
+        const selectedText = text.substring(start, end); const lines = selectedText.split('\n');
+        const formatted = lines.map(line => /^- \[[ xX]\] /.test(line) ? line.replace(/^- \[[ xX]\] /, '- [ ] ') : `- [ ] ${line}`).join('\n');
+        textarea.value = text.substring(0, start) + formatted + text.substring(end);
+        textarea.selectionStart = start; textarea.selectionEnd = start + formatted.length;
+      }
+      textarea.focus(); updateEditorMode(); debouncedAutoSave();
+    });
+
+    function setEditorPinState(isPinned) {
+      const btn = document.getElementById('editor-pin-btn'); btn.dataset.pinned = isPinned ? '1' : '0';
+      btn.textContent = isPinned ? '★ Pinned' : 'Pin'; btn.classList.toggle('pinned', Boolean(isPinned));
+    }
+
+    document.getElementById('editor-pin-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('editor-pin-btn'); const nextPinned = btn.dataset.pinned !== '1'; setEditorPinState(nextPinned);
+      if (activeNotePath && notesStore[activeNotePath]) {
+        notesStore[activeNotePath].pinned = nextPinned;
+        await persistPinChange(activeNotePath, notesStore[activeNotePath]); debouncedAutoSave();
+      } else { renderDashboard(); }
+    });
+
+    document.getElementById('new-note-btn').addEventListener('click', () => {
+      activeNotePath = null; isRawTextMode = false;
+      document.getElementById('notes-grid-view').classList.add('hidden'); document.getElementById('notes-editor-view').classList.remove('hidden');
+      document.getElementById('note-title-input').value = ''; document.getElementById('note-editor').value = '';
+      setEditorPinState(false); document.getElementById('editor-delete-btn').classList.add('hidden'); updateEditorMode();
+      document.getElementById('note-title-input').focus();
+    });
+
+    function openNoteEditor(path) {
+      const note = notesStore[path]; if (!note) return;
+      activeNotePath = path; isRawTextMode = false;
+      document.getElementById('notes-grid-view').classList.add('hidden'); document.getElementById('notes-editor-view').classList.remove('hidden');
+      document.getElementById('note-title-input').value = note.title; document.getElementById('note-editor').value = note.body;
+      setEditorPinState(Boolean(note.pinned)); document.getElementById('editor-delete-btn').classList.remove('hidden'); updateEditorMode();
+    }
+
+    document.getElementById('back-to-notes-btn').addEventListener('click', async () => { await saveActiveNote(false); showNotesGrid(); });
+
+    async function saveActiveNote(isAuto = false) {
+      const titleInput = document.getElementById('note-title-input').value.trim() || 'Untitled';
+      const bodyVal = document.getElementById('note-editor').value;
+      const pinnedVal = document.getElementById('editor-pin-btn').dataset.pinned === '1';
+
+      let oldPath = activeNotePath; let newPath = oldPath;
+      
+      if (!newPath || (!isAuto && slugifyFilename(titleInput) !== oldPath)) {
+        if (!isAuto && oldPath && slugifyFilename(titleInput) !== oldPath) { newPath = slugifyFilename(titleInput); }
+        else if (!oldPath) { newPath = slugifyFilename(titleInput); }
+      }
+      if (!newPath) newPath = slugifyFilename(titleInput);
+
+      const oldRecord = oldPath ? notesStore[oldPath] : null;
+      const record = { name: newPath, title: titleInput, pinned: pinnedVal, body: bodyVal, sha: oldPath === newPath && oldRecord ? oldRecord.sha : null };
+
+      notesStore[newPath] = record; if (oldPath && oldPath !== newPath) delete notesStore[oldPath];
+      activeNotePath = newPath; document.getElementById('editor-delete-btn').classList.remove('hidden');
+      localStorage.setItem(NOTES_CACHE, JSON.stringify(notesStore)); renderDashboard();
+
+      if (cfg.owner && cfg.repo && cfg.token) {
+        try {
+          if (!isAuto) setStatus('Saving note...');
+          const putRes = await ghPutFile(newPath, serializeNoteMarkdown(record), `Save ${newPath}`, record.sha);
+          record.sha = putRes.content.sha;
+          if (oldPath && oldPath !== newPath) { try { await ghDeleteFile(oldPath, `Rename ${oldPath} to ${newPath}`); } catch(e) {} }
+          localStorage.setItem(NOTES_CACHE, JSON.stringify(notesStore)); setStatus(isAuto ? 'Auto-saved ✓' : 'Synced ✓');
+        } catch (err) { setStatus(`Note save error: ${err.message}`); }
+      } else { setStatus(isAuto ? 'Auto-saved locally' : 'Saved locally'); }
+      
+      renderNotesGrid();
+    }
+
+    const debouncedAutoSave = debounce(async () => {
+      if (!activeNotePath && !document.getElementById('note-title-input').value.trim() && !document.getElementById('note-editor').value.trim()) return;
+      await saveActiveNote(true);
+    }, 1500);
+
+    document.getElementById('save-note-btn').addEventListener('click', async () => { await saveActiveNote(false); });
+
+    async function deleteNoteByPath(path) {
+      const note = notesStore[path]; if (!note) return; if (!confirm(`Delete note "${note.title}"?`)) return;
+      if (cfg.owner && cfg.repo && cfg.token) {
+        try { setStatus('Deleting note...'); await ghDeleteFile(path, `Delete ${path}`); setStatus('Synced ✓'); } 
+        catch (err) { setStatus(`Delete error: ${err.message}`); return; }
+      }
+      delete notesStore[path]; localStorage.setItem(NOTES_CACHE, JSON.stringify(notesStore)); renderDashboard(); showNotesGrid();
+    }
+
+    document.getElementById('editor-delete-btn').addEventListener('click', async () => { if (activeNotePath) await deleteNoteByPath(activeNotePath); });
+
+    // --- 16. GITHUB CONFIG ---
+    const cfgModal = document.getElementById('config-modal');
+    document.getElementById('config-btn').addEventListener('click', () => {
+      document.getElementById('cfg-owner').value = cfg.owner; document.getElementById('cfg-repo').value = cfg.repo;
+      document.getElementById('cfg-branch').value = cfg.branch; document.getElementById('cfg-token').value = cfg.token;
+      cfgModal.classList.add('open');
+    });
+
+    document.getElementById('close-cfg-btn').addEventListener('click', () => cfgModal.classList.remove('open'));
+    document.getElementById('save-cfg-btn').addEventListener('click', async () => {
+      cfg = {
+        owner: document.getElementById('cfg-owner').value.trim(), repo: document.getElementById('cfg-repo').value.trim() || 'mybrain',
+        branch: document.getElementById('cfg-branch').value.trim() || 'main', token: document.getElementById('cfg-token').value.trim()
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); cfgModal.classList.remove('open'); await syncAll();
+    });
+
+    document.getElementById('sync-btn').addEventListener('click', syncAll);
+
+    // --- 17. BOOT & INTRO ---
+    function init() {
+      try {
+        applySettings();
+        renderDashboard();
+        renderCalendar();
+        renderTrackers();
+        syncAll();
+      } catch (err) {
+        console.error("Boot error:", err);
+        setStatus("Error loading data. Check console.");
+      } finally {
+        setTimeout(() => {
+          const intro = document.getElementById('intro-screen');
+          if (intro) intro.classList.add('fade-out');
+        }, 1500);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
